@@ -90,6 +90,9 @@ q_gft2_hi	.req	q18
 z_dest2		.req	z27
 
 cdecl(gf_2vect_dot_prod_sve):
+#ifdef __APPLE__
+	smstart	sm
+#endif
 	/* less than 16 bytes, return_fail */
 	cmp	x_len, #16
 	blt	.return_fail
@@ -165,8 +168,14 @@ cdecl(gf_2vect_dot_prod_sve):
 
 .return_pass:
 	mov	w_ret, #0
+#ifdef __APPLE__
+	smstop	sm
+#endif
 	ret
 
 .return_fail:
 	mov	w_ret, #1
+#ifdef __APPLE__
+	smstop	sm
+#endif
 	ret

@@ -114,6 +114,9 @@ z_dest5		.req	z30
 z_dest6		.req	z31
 
 cdecl(gf_6vect_mad_sve):
+#ifdef __APPLE__
+	smstart	sm
+#endif
 	/* less than 16 bytes, return_fail */
 	cmp	x_len, #16
 	blt	.return_fail
@@ -234,8 +237,14 @@ cdecl(gf_6vect_mad_sve):
 
 .return_pass:
 	mov	w_ret, #0
+#ifdef __APPLE__
+	smstop	sm
+#endif
 	ret
 
 .return_fail:
 	mov	w_ret, #1
+#ifdef __APPLE__
+	smstop	sm
+#endif
 	ret
