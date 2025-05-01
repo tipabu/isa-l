@@ -192,6 +192,10 @@ ec_encode_data_sve(int len, int k, int rows, unsigned char *g_tbls, unsigned cha
                 return;
         }
 
+#ifdef __APPLE__
+        asm volatile ("smstart sm");
+#endif
+
         while (rows > 11) {
                 gf_6vect_dot_prod_sve(len, k, g_tbls, data, coding);
                 g_tbls += 6 * k * 32;
@@ -252,6 +256,10 @@ ec_encode_data_sve(int len, int k, int rows, unsigned char *g_tbls, unsigned cha
         default:
                 break;
         }
+
+#ifdef __APPLE__
+        asm volatile ("smstop sm");
+#endif
 }
 
 void
@@ -262,6 +270,11 @@ ec_encode_data_update_sve(int len, int k, int rows, int vec_i, unsigned char *g_
                 ec_encode_data_update_base(len, k, rows, vec_i, g_tbls, data, coding);
                 return;
         }
+
+#ifdef __APPLE__
+        asm volatile ("smstart sm");
+#endif
+
         while (rows > 6) {
                 gf_6vect_mad_sve(len, k, vec_i, g_tbls, data, coding);
                 g_tbls += 6 * k * 32;
@@ -290,4 +303,8 @@ ec_encode_data_update_sve(int len, int k, int rows, int vec_i, unsigned char *g_
         default:
                 break;
         }
+
+#ifdef __APPLE__
+        asm volatile ("smstop sm");
+#endif
 }
